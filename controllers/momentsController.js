@@ -26,15 +26,18 @@ function show(req, res) {
 
 // store
 function store(req, res) {
+    const { title, description, positive_feedback, negative_feedback, physical_effort, budget_effort, cost } = req.body;
+    const media = req.file ? req.file.filename : null;
 
-    const { title, description, media, country, city, address } = req.body;
+    const sql = `
+        INSERT INTO moments (title, description, positive_feedback, negative_feedback, physical_effort, budget_effort, cost, media)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `;
 
-    const sql = "INSERT INTO moments (title, description, media, country, city, address) VALUES (?, ?, ?, ?, ?, ?)";
-
-    connection.query(sql, [title, description, media, country, city, address], (err, results) => {
+    connection.query(sql, [title, description, positive_feedback, negative_feedback, physical_effort, budget_effort, cost, media], (err, results) => {
         if (err) return res.status(500).json({ error: true, message: err.message });
-        res.sendStatus(201).json({ id: results.insertId });
-    })
+        res.status(201).json({ id: results.insertId, media });
+    });
 }
 
 // update
